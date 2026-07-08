@@ -5,6 +5,7 @@ var container = null;
 var keypad = null;
 var operatorKeypad = null;
 var display = null;
+var entry = null;
 var displayText = 0;
 
 
@@ -21,8 +22,7 @@ function createContainer() {
 }
 
 function addDisplay() {
-    var tempDisplay = document.createElement("div"); 
-    tempDisplay.style.display="flex";
+    var tempDisplay = document.createElement("input"); 
     tempDisplay.style.width="90%";
     tempDisplay.style.height="10%";
     tempDisplay.style.top='5%';
@@ -40,6 +40,22 @@ function addDisplay() {
 }
 
 function addEntryArea() {
+    var tempEntry = document.createElement("div"); 
+    tempEntry.style.display="flex";
+    tempEntry.style.width="60%";
+    tempEntry.style.height="10%";
+    tempEntry.style.top='20%';
+    tempEntry.style.right='4%';
+    tempEntry.style.background = '#deeaed';
+    tempEntry.style.position='absolute';
+    tempEntry.style.borderRadius='5px';
+    tempEntry.innerText=displayText.toString();
+    tempEntry.style.alignItems="center";
+    tempEntry.style.justifyContent="flex-end";
+    tempEntry.style.textAlign='end';
+    tempEntry.style.padding='1%';
+
+    entry = tempEntry;
     
 }
 
@@ -149,5 +165,6 @@ createCalculator();
 
 document.body.appendChild(container);
 container.appendChild(display);
+container.appendChild(entry);
 container.appendChild(keypad);
 container.appendChild(operatorKeypad);
