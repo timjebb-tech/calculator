@@ -6,15 +6,21 @@ var keypad = null;
 var operatorKeypad = null;
 var display = null;
 var entry = 0;
+
 var displayText = '';
+var currentInputText = '';
 
 var number1_text = '';
 var number2_text = '';
 var number1_num = 0;
 var number2_num = 0;
 var operator = '';
+var equalsSeen = false;
 
-var currentNumber = 1;
+var currentNumber = 1;      // 1 or 2
+var computationOver = false;
+
+var answer = 0;
 
 
 
@@ -26,41 +32,80 @@ function reset() {
     operator = '';
     currentNumber = 1;
     displayText = '';
+    currentInputText = '';
+    computationOver = false;
     updateDisplay();
 }
 
-function operate(num1, num2, operator){
-    console.log(`typeof(num1) = ${typeof(num1)}`);
-    console.log(`typeof(num2) = ${typeof(num2)}`);
-    if (currentNumber == 2){
-        switch (operator) {
-            case '+':
-                var answer = num1+num2;
-                displayText = answer;
-                updateDisplay();
-                break;
-            case '-':
-                var answer = num1-num2;
-                displayText = answer;;
-                updateDisplay();
-                break;
-            case 'X':
-                var answer = num1*num2;
-                displayText = answer;
-                updateDisplay();
-                break;
-            case '÷':
-                var answer = num1/num2;
-                displayText = answer;
-                updateDisplay();
-                break;
-            default:
-                console.error(`unexpected error - invalid operator ${operator}`)
-        }
-        currentNumber++;
-    }
+/*
+   Press a number button:
+    Is computation over?
+        If so, reset counters and display, and reset computation over indicator
+    Append number to the current number
 
+    Press an operator button (not equals):
+        Is has an operator button already been pressed?
+            If so, has a number already been pressed?
+                If so, perform the preceding operation and store the result
+                If not, replace the previously entered operator
+        
+    Pres the equals:
+        Is there a pair of numbers and an operator?
+            If so, perform the operation, display the answer, and indicate computation is over
+    
+    Update display unless nothing has changed.
+*/
+
+
+function operate(){
+    switch (operator) {
+        case '+':
+            var answer_num = number1_num + number2_num;
+            displayText = String(answer_num);
+            number1_num = answer_num;
+            number1_text = String(answer_num);
+            number2_text = '';
+            number2_num = 0;
+            currentNumber = 1; 
+            updateDisplay();
+            break;
+        case '-':
+            var answer_num = number1_num - number2_num;
+            displayText = String(answer_num);
+            number1_num = answer_num;
+            number1_text = String(answer);
+            number2_text = '';
+            number2_num = 0;
+            currentNumber = 1; 
+            updateDisplay();
+            break;
+        case 'X':
+            var answer = number1_num * number2_num;
+            displayText = String(answer_num);
+            number1_num = answer;
+            number1_text = String(answer);
+            number2_text = '';
+            number2_num = 0;
+            currentNumber = 1; 
+            updateDisplay();
+            break;
+        case '÷':
+            var answer_num = number1_num / number2_num;
+            displayText = String(answer_num);
+            number1_num = answer_num;
+            number1_text = String(answer_num);
+            number2_text = '';
+            number2_num = 0;
+            currentNumber = 1; 
+            updateDisplay();
+            break;
+        default:
+            console.error(`unexpected error - invalid operator ${operator}`)
+    }
+ 
+    
 }
+
 
 function createContainer() {
     container = document.createElement("div");
@@ -71,7 +116,6 @@ function createContainer() {
     container.style.position='relative';
     container.style.justifyContent='center';
     container.style.alignItems="center";
-    console.log('created container');
 }
 
 function addDisplay() {
@@ -107,21 +151,21 @@ function addDisplay() {
 
 
 function updateDisplay() {
-    document.getElementById('current_input').innerText = number1_text + operator + number2_text;
+    console.log(`number1_text = ${number1_text}`);
+    console.log(`operator = ${operator}`);
+    console.log(`number2_text = ${number2_text}`);
+    document.getElementById('current_input').innerText = currentInputText;
     document.getElementById('result').innerText = displayText;
 }
 
 function onButton(e) {
-    if (currentNumber>2) 
+    if (computationOver) 
     {
         reset();
     }
     var id = e.target.id;
     var num_id = Number(id);
     if (!isNaN(num_id)) {
-        console.log(id);
-        console.log(`typeof(id) = ${typeof(id)}`);
-
         if (currentNumber == 1) {
             number1_text += id;
             number1_num = Number(number1_text);
@@ -130,48 +174,78 @@ function onButton(e) {
             number2_text = number2_text+id;
             number2_num = Number(number2_text);
         }
+        currentInputText += e.target.id;
+        updateDisplay();
     }
-    updateDisplay()
+    
 }
 
 function onOperatorButton(e) {
+    if (computationOver) 
+    {
+        return;    // do nothing in this case
+    }
+    
     var id = e.target.id;
+    console.log(`id = ${id}`);
     switch (id) {
         case '+':
+            
             if (currentNumber==1){
                 operator = id;
                 currentNumber = 2;
+                console.log(`currentNumber set to 2`);
             }
-            console.log(id);
-            updateDisplay();
+            else if (currentNumber == 2) {
+                operate();
+            }
+            currentInputText += e.target.id;
+            operator = id;
             break;
         case '-':
             if (currentNumber==1){
                 operator = id;
                 currentNumber = 2;
             }
-            updateDisplay();
-            console.log(id);
+            else if (currentNumber == 2) {
+                operate();
+            }
+            currentInputText += e.target.id;
+            operator = id;
             break;
         case 'X':
             if (currentNumber==1){
                 operator = id;
                 currentNumber = 2;
             }
+            else if (currentNumber == 2) {
+                operate();
+            }
+            currentInputText += e.target.id;
             operator = id;
-            console.log(id);
             break;
         case '÷':
             if (currentNumber==1){
                 operator = id;
                 currentNumber = 2;
             }
-            updateDisplay();
-            console.log(id);
+            else if (currentNumber == 2) {
+                operate();
+            }
+            currentInputText += e.target.id;
+            operator = id;
             break;
         case '=':
             console.log(id);
-            operate(number1_num, number2_num, operator)
+            if (currentNumber == 2)
+            {   
+                operate();
+                currentInputText += '=';
+                currentInputText += e.target.id;
+                computationOver = true;
+            }
+            // else do nothing
+            
             break;
         case 'AC':
             console.log(id);
@@ -256,7 +330,6 @@ function addOperatorKeypad(){
     tempKeypad.style.right='10%';
     operatorKeypad = tempKeypad;
     addOperatorKeypadButtons();
-    console.log('created tempKeypad');
 }
 
 function addKeypad() {
@@ -274,7 +347,6 @@ function addKeypad() {
     tempKeypad.style.left='10%';
     keypad=tempKeypad;
     addKeypadButtons();
-    console.log('created tempKeypad');
     
 }
 
