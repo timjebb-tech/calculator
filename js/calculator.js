@@ -1,25 +1,37 @@
 
-
+"use strict";
 
 var container = null;
 var keypad = null;
 var operatorKeypad = null;
-var calculationResult = 0;
-var calculationProgress = 0;
+var display = null;
 var entry = 0;
 var displayText = '';
 
-var number1 = '';
-var number2 = '';
+var number1_text = '';
+var number2_text = '';
+var number1_num = 0;
+var number2_num = 0;
 var operator = '';
 
 var currentNumber = 1;
 
 
 
-
+function reset() {
+    number1_text = '';
+    number2_text = '';
+    number1_num = 0;
+    number2_num = 0;
+    operator = '';
+    currentNumber = 1;
+    displayText = '';
+    updateDisplay();
+}
 
 function operate(num1, num2, operator){
+    console.log(`typeof(num1) = ${typeof(num1)}`);
+    console.log(`typeof(num2) = ${typeof(num2)}`);
     if (currentNumber == 2){
         switch (operator) {
             case '+':
@@ -32,9 +44,9 @@ function operate(num1, num2, operator){
                 displayText = answer;;
                 updateDisplay();
                 break;
-            case 'x':
+            case 'X':
                 var answer = num1*num2;
-                displayText = answer;;
+                displayText = answer;
                 updateDisplay();
                 break;
             case '÷':
@@ -43,8 +55,9 @@ function operate(num1, num2, operator){
                 updateDisplay();
                 break;
             default:
-                console.error('unexpected error - invalid operator')
+                console.error(`unexpected error - invalid operator ${operator}`)
         }
+        currentNumber++;
     }
 
 }
@@ -80,10 +93,10 @@ function addDisplay() {
     tempDisplay.style.fontSize="20px";
     var result = document.createElement('p');
     result.id='result';
-    result.innerText=calculationResult;
+    result.innerText='';
     var currentInput = document.createElement('p');
     currentInput.id = 'current_input';
-    currentInput.innerText=calculationProgress;
+    currentInput.innerText='';
 ;
     tempDisplay.appendChild(result);
     tempDisplay.appendChild(currentInput);
@@ -91,57 +104,38 @@ function addDisplay() {
     display = tempDisplay;
 }
 
-// function addEntryArea() {
-//     var tempEntry = document.createElement("input"); 
-//     tempEntry.style.display="flex";
-//     tempEntry.style.width="60%";
-//     tempEntry.style.height="8%";
-//     tempEntry.style.top='25%';
-//     tempEntry.style.right='4%';
-//     tempEntry.style.background = '#deeaed';
-//     tempEntry.style.position='absolute';
-//     tempEntry.style.borderRadius='5px';
-//     tempEntry.value=entry.toString();
-//     tempEntry.style.alignItems="center";
-//     tempEntry.style.justifyContent="flex-end";
-//     tempEntry.style.textAlign='end';
-//     tempEntry.style.padding='1%';
-//     tempEntry.style.fontSize="35px";
-//     entry = tempEntry;
-    
-// }
+
 
 function updateDisplay() {
-    if (currentNumber == 1) {
-        entry.value=number1.toString();
-        console.log(number1);
-    }
-    else {
-        entry.value=number2.toString();
-        console.log(number2);
-    }
-    document.getElementById('current_input').innerText = number1 + operator + number2;
+    document.getElementById('current_input').innerText = number1_text + operator + number2_text;
     document.getElementById('result').innerText = displayText;
 }
 
 function onButton(e) {
-    id = Number(e.target.id);
-    if (!isNaN(id)) {
+    if (currentNumber>2) 
+    {
+        reset();
+    }
+    var id = e.target.id;
+    var num_id = Number(id);
+    if (!isNaN(num_id)) {
         console.log(id);
+        console.log(`typeof(id) = ${typeof(id)}`);
+
         if (currentNumber == 1) {
-            number1 += id;
-            console.log(number1);
+            number1_text += id;
+            number1_num = Number(number1_text);
         }
         else {
-            number2 += id;
-            console.log(number2);
+            number2_text = number2_text+id;
+            number2_num = Number(number2_text);
         }
     }
     updateDisplay()
 }
 
 function onOperatorButton(e) {
-    id = e.target.id;
+    var id = e.target.id;
     switch (id) {
         case '+':
             if (currentNumber==1){
@@ -149,13 +143,14 @@ function onOperatorButton(e) {
                 currentNumber = 2;
             }
             console.log(id);
+            updateDisplay();
             break;
         case '-':
             if (currentNumber==1){
                 operator = id;
                 currentNumber = 2;
             }
-            operator = id;
+            updateDisplay();
             console.log(id);
             break;
         case 'X':
@@ -171,15 +166,16 @@ function onOperatorButton(e) {
                 operator = id;
                 currentNumber = 2;
             }
-            operator = id;
+            updateDisplay();
             console.log(id);
             break;
         case '=':
             console.log(id);
-            operate(number1, number2, operator)
+            operate(number1_num, number2_num, operator)
             break;
         case 'AC':
             console.log(id);
+            reset();
             break;
         default:
             console.log('logic error');
