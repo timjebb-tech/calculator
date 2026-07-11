@@ -1,39 +1,39 @@
 
 "use strict";
 
-var container = null;
-var keypad = null;
-var operatorKeypad = null;
-var display = null;
-var entry = 0;
+var g_container = null;
+var g_keypad = null;
+var g_operatorKeypad = null;
+var g_display = null;
+var g_entry = 0;
 
-var displayText = '';
-var currentInputText = '';
+var g_displayText = '';
+var g_currentInputText = '';
 
-var number1_text = '';
-var number2_text = '';
-var number1_num = 0;
-var number2_num = 0;
-var operator = '';
-var equalsSeen = false;
+var g_number1_text = '';
+var g_number2_text = '';
+var g_number1_num = 0;
+var g_number2_num = 0;
+var g_operator = '';
+var g_equalsSeen = false;
 
-var currentNumber = 1;      // 1 or 2
-var computationOver = false;
+var g_currentNumber = 1;      // 1 or 2
+var g_computationOver = false;
 
-var answer = 0;
+var g_answer = 0;
 
 
 
 function reset() {
-    number1_text = '';
-    number2_text = '';
-    number1_num = 0;
-    number2_num = 0;
-    operator = '';
-    currentNumber = 1;
-    displayText = '';
-    currentInputText = '';
-    computationOver = false;
+    g_number1_text = '';
+    g_number2_text = '';
+    g_number1_num = 0;
+    g_number2_num = 0;
+    g_operator = '';
+    g_currentNumber = 1;
+    g_displayText = '';
+    g_currentInputText = '';
+    g_computationOver = false;
     updateDisplay();
 }
 
@@ -58,49 +58,46 @@ function reset() {
 
 
 function operate(){
-    switch (operator) {
+    switch (g_operator) {
         case '+':
-            var answer_num = number1_num + number2_num;
-            displayText = String(answer_num);
-            number1_num = answer_num;
-            number1_text = String(answer_num);
-            number2_text = '';
-            number2_num = 0;
-            currentNumber = 1; 
+            var answer_num = g_number1_num + g_number2_num;
+            console.log(`answer_num = ${answer_num}`);
+            g_displayText = String(answer_num);
+            g_number1_num = answer_num;
+            g_number1_text = String(answer_num);
+            g_number2_text = '';
+            g_number2_num = 0;
             updateDisplay();
             break;
         case '-':
-            var answer_num = number1_num - number2_num;
-            displayText = String(answer_num);
-            number1_num = answer_num;
-            number1_text = String(answer);
-            number2_text = '';
-            number2_num = 0;
-            currentNumber = 1; 
+            var answer_num = g_number1_num - g_number2_num;
+            g_displayText = String(answer_num);
+            g_number1_num = answer_num;
+            g_number1_text = String(answer_num);
+            g_number2_text = '';
+            g_number2_num = 0;
             updateDisplay();
             break;
-        case 'X':
-            var answer = number1_num * number2_num;
-            displayText = String(answer_num);
-            number1_num = answer;
-            number1_text = String(answer);
-            number2_text = '';
-            number2_num = 0;
-            currentNumber = 1; 
+        case 'x':
+            var answer_num = g_number1_num * g_number2_num;
+            g_displayText = String(answer_num);
+            g_number1_num = answer_num;
+            g_number1_text = String(answer_num);
+            g_number2_text = '';
+            g_number2_num = 0;
             updateDisplay();
             break;
         case '÷':
-            var answer_num = number1_num / number2_num;
-            displayText = String(answer_num);
-            number1_num = answer_num;
-            number1_text = String(answer_num);
-            number2_text = '';
-            number2_num = 0;
-            currentNumber = 1; 
+            var answer_num = g_number1_num / g_number2_num;
+            g_displayText = String(answer_num);
+            g_number1_num = answer_num;
+            g_number1_text = String(answer_num);
+            g_number2_text = '';
+            g_number2_num = 0;
             updateDisplay();
             break;
         default:
-            console.error(`unexpected error - invalid operator ${operator}`)
+            console.error(`unexpected error - invalid operator ${g_operator}`)
     }
  
     
@@ -108,14 +105,14 @@ function operate(){
 
 
 function createContainer() {
-    container = document.createElement("div");
-    container.style.width="600px";
-    container.style.height="700px";
-    container.style.background = '#81dee3';
-    container.style.borderRadius='25px';
-    container.style.position='relative';
-    container.style.justifyContent='center';
-    container.style.alignItems="center";
+    g_container = document.createElement("div");
+    g_container.style.width="600px";
+    g_container.style.height="700px";
+    g_container.style.background = '#81dee3';
+    g_container.style.borderRadius='25px';
+    g_container.style.position='relative';
+    g_container.style.justifyContent='center';
+    g_container.style.alignItems="center";
 }
 
 function addDisplay() {
@@ -145,43 +142,43 @@ function addDisplay() {
     tempDisplay.appendChild(result);
     tempDisplay.appendChild(currentInput);
 
-    display = tempDisplay;
+    g_display = tempDisplay;
 }
 
 
 
 function updateDisplay() {
-    console.log(`number1_text = ${number1_text}`);
-    console.log(`operator = ${operator}`);
-    console.log(`number2_text = ${number2_text}`);
-    document.getElementById('current_input').innerText = currentInputText;
-    document.getElementById('result').innerText = displayText;
+    console.log(`g_number1_text = ${g_number1_text}`);
+    console.log(`g_operator = ${g_operator}`);
+    console.log(`number2_text = ${g_number2_text}`);
+    document.getElementById('current_input').innerText = g_currentInputText;
+    document.getElementById('result').innerText = g_displayText;
 }
 
 function onButton(e) {
-    if (computationOver) 
+    if (g_computationOver) 
     {
         reset();
     }
     var id = e.target.id;
     var num_id = Number(id);
     if (!isNaN(num_id)) {
-        if (currentNumber == 1) {
-            number1_text += id;
-            number1_num = Number(number1_text);
+        if (g_currentNumber == 1) {
+            g_number1_text += id;
+            g_number1_num = Number(g_number1_text);
         }
         else {
-            number2_text = number2_text+id;
-            number2_num = Number(number2_text);
+            g_number2_text = g_number2_text+id;
+            g_number2_num = Number(g_number2_text);
         }
-        currentInputText += e.target.id;
+        g_currentInputText += e.target.id;
         updateDisplay();
     }
     
 }
 
 function onOperatorButton(e) {
-    if (computationOver) 
+    if (g_computationOver) 
     {
         return;    // do nothing in this case
     }
@@ -191,58 +188,58 @@ function onOperatorButton(e) {
     switch (id) {
         case '+':
             
-            if (currentNumber==1){
-                operator = id;
-                currentNumber = 2;
+            if (g_currentNumber==1){
+                g_operator = id;
+                g_currentNumber = 2;
                 console.log(`currentNumber set to 2`);
             }
-            else if (currentNumber == 2) {
+            else if (g_currentNumber == 2) {
                 operate();
             }
-            currentInputText += e.target.id;
-            operator = id;
+            g_currentInputText += e.target.id;
+            g_operator = id;
             break;
         case '-':
-            if (currentNumber==1){
-                operator = id;
-                currentNumber = 2;
+            if (g_currentNumber==1){
+                g_operator = id;
+                g_currentNumber = 2;
             }
-            else if (currentNumber == 2) {
+            else if (g_currentNumber == 2) {
                 operate();
             }
-            currentInputText += e.target.id;
-            operator = id;
+            g_currentInputText += e.target.id;
+            g_operator = id;
             break;
-        case 'X':
-            if (currentNumber==1){
-                operator = id;
-                currentNumber = 2;
+        case 'x':
+            if (g_currentNumber==1){
+                g_operator = id;
+                g_currentNumber = 2;
             }
-            else if (currentNumber == 2) {
+            else if (g_currentNumber == 2) {
                 operate();
             }
-            currentInputText += e.target.id;
-            operator = id;
+            g_currentInputText += e.target.id;
+            g_operator = id;
             break;
         case '÷':
-            if (currentNumber==1){
-                operator = id;
-                currentNumber = 2;
+            if (g_currentNumber==1){
+                g_operator = id;
+                g_currentNumber = 2;
             }
-            else if (currentNumber == 2) {
+            else if (g_currentNumber == 2) {
                 operate();
             }
-            currentInputText += e.target.id;
-            operator = id;
+            g_currentInputText += e.target.id;
+            g_operator = id;
             break;
         case '=':
             console.log(id);
-            if (currentNumber == 2)
+            if (g_currentNumber == 2)
             {   
                 operate();
-                currentInputText += '=';
-                currentInputText += e.target.id;
-                computationOver = true;
+                g_currentInputText += '=';
+                g_currentInputText += e.target.id;
+                g_computationOver = true;
             }
             // else do nothing
             
@@ -289,29 +286,29 @@ function createOperatorButton(text) {
 function addKeypadButtons() {
     for (var i = 1; i <=9; i++) {
         button = createButton(`${i}`);
-        keypad.appendChild(button);
+        g_keypad.appendChild(button);
     }
     var button = createButton('+/=');
-    keypad.appendChild(button);
+    g_keypad.appendChild(button);
     button = createButton('0');
-    keypad.appendChild(button);
+    g_keypad.appendChild(button);
     button = createButton('.');
-    keypad.appendChild(button);
+    g_keypad.appendChild(button);
 }
 
 function addOperatorKeypadButtons() {
    var button = createOperatorButton('AC');
-    operatorKeypad.appendChild(button);
+    g_operatorKeypad.appendChild(button);
     var button = createOperatorButton('+');
-    operatorKeypad.appendChild(button);
+    g_operatorKeypad.appendChild(button);
     button = createOperatorButton('-');
-    operatorKeypad.appendChild(button);
-    button = createOperatorButton('X');
-    operatorKeypad.appendChild(button);
+    g_operatorKeypad.appendChild(button);
+    button = createOperatorButton('x');
+    g_operatorKeypad.appendChild(button);
     button = createOperatorButton('÷');
-    operatorKeypad.appendChild(button);
+    g_operatorKeypad.appendChild(button);
     button = createOperatorButton('=');
-    operatorKeypad.appendChild(button);
+    g_operatorKeypad.appendChild(button);
 }
 
 function addOperatorKeypad(){
@@ -328,7 +325,7 @@ function addOperatorKeypad(){
     tempKeypad.style.position='absolute';
     tempKeypad.style.bottom='5%';
     tempKeypad.style.right='10%';
-    operatorKeypad = tempKeypad;
+    g_operatorKeypad = tempKeypad;
     addOperatorKeypadButtons();
 }
 
@@ -345,7 +342,7 @@ function addKeypad() {
     tempKeypad.style.position='absolute';
     tempKeypad.style.bottom='5%';
     tempKeypad.style.left='10%';
-    keypad=tempKeypad;
+    g_keypad=tempKeypad;
     addKeypadButtons();
     
 }
@@ -366,7 +363,7 @@ function createCalculator() {
 
 createCalculator();
 
-document.body.appendChild(container);
-container.appendChild(display);
-container.appendChild(keypad);
-container.appendChild(operatorKeypad);
+document.body.appendChild(g_container);
+g_container.appendChild(g_display);
+g_container.appendChild(g_keypad);
+g_container.appendChild(g_operatorKeypad);
