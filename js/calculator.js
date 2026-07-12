@@ -22,6 +22,8 @@ var g_computationOver = false;
 
 var g_answer = 0;
 
+var g_dotSeen = false;
+
 
 
 function reset() {
@@ -34,6 +36,7 @@ function reset() {
     g_displayText = '';
     g_currentInputText = '';
     g_computationOver = false;
+    g_dotSeen = false;
     updateDisplay();
 }
 
@@ -61,6 +64,7 @@ function operate(){
     switch (g_operator) {
         case '+':
             var answer_num = g_number1_num + g_number2_num;
+            //var answer_num = Number((g_number1_num + g_number2_num).toFixed(6));
             console.log(`answer_num = ${answer_num}`);
             g_displayText = String(answer_num);
             g_number1_num = answer_num;
@@ -174,16 +178,38 @@ function onButton(e) {
         g_currentInputText += e.target.id;
         updateDisplay();
     }
+    else if (id == '.') {
+        if (!g_dotSeen) {
+            console.log('.');
+            g_dotSeen = true;
+            if (g_currentNumber == 1) {                
+                g_number1_text += '.';
+                g_currentInputText += '.';
+                console.log(`g_number1_text = ${g_number1_text}`);
+            }
+            else {
+                g_number2_text += '.';
+                g_currentInputText += '.';
+                console.log(`g_number2_text = ${g_number2_text}`);
+            }
+
+            updateDisplay();
+        }
+    }
     
 }
 
 function onOperatorButton(e) {
+    var id = e.target.id;
     if (g_computationOver) 
     {
-        return;    // do nothing in this case
+        if (id == 'AC') {
+            reset();
+        }
+        return;    // do nothing else in this case
     }
     
-    var id = e.target.id;
+    
     console.log(`id = ${id}`);
     switch (id) {
         case '+':
@@ -191,6 +217,7 @@ function onOperatorButton(e) {
             if (g_currentNumber==1){
                 g_operator = id;
                 g_currentNumber = 2;
+                g_dotSeen = false;
                 console.log(`currentNumber set to 2`);
             }
             else if (g_currentNumber == 2) {
@@ -203,6 +230,7 @@ function onOperatorButton(e) {
             if (g_currentNumber==1){
                 g_operator = id;
                 g_currentNumber = 2;
+                g_dotSeen = false;
             }
             else if (g_currentNumber == 2) {
                 operate();
@@ -214,6 +242,7 @@ function onOperatorButton(e) {
             if (g_currentNumber==1){
                 g_operator = id;
                 g_currentNumber = 2;
+                g_dotSeen = false;
             }
             else if (g_currentNumber == 2) {
                 operate();
@@ -225,6 +254,7 @@ function onOperatorButton(e) {
             if (g_currentNumber==1){
                 g_operator = id;
                 g_currentNumber = 2;
+                g_dotSeen = false;
             }
             else if (g_currentNumber == 2) {
                 operate();
@@ -288,7 +318,7 @@ function addKeypadButtons() {
         button = createButton(`${i}`);
         g_keypad.appendChild(button);
     }
-    var button = createButton('+/=');
+    var button = createButton('del');
     g_keypad.appendChild(button);
     button = createButton('0');
     g_keypad.appendChild(button);
