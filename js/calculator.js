@@ -199,6 +199,24 @@ function onButton(e) {
     
 }
 
+function inputConditionalAppendOperator(operator) {
+    console.log(`g_currentInputText.length = ${g_currentInputText.length}`);
+    if (g_currentInputText.length == 0) {
+        console.log(`g_currentInputText.length = ${g_currentInputText.length}`);
+        return;
+    }
+    var lastChar = g_currentInputText.slice(-1);
+    var operators = ['+', '-', 'x', '÷'];
+    if (operators.includes(lastChar)) {
+        console.log('operators.includes(lastChar)');
+        g_currentInputText = g_currentInputText.slice(0, -1)+operator;
+    }
+    else {
+        g_currentInputText += operator;
+        console.log('not operators.includes(lastChar)');
+    }
+}
+
 function onOperatorButton(e) {
     var id = e.target.id;
     if (g_computationOver) 
@@ -213,17 +231,16 @@ function onOperatorButton(e) {
     console.log(`id = ${id}`);
     switch (id) {
         case '+':
-            
             if (g_currentNumber==1){
                 g_operator = id;
                 g_currentNumber = 2;
                 g_dotSeen = false;
                 console.log(`currentNumber set to 2`);
             }
-            else if (g_currentNumber == 2) {
+            else if ((g_currentNumber == 2) && (g_number2_text.length > 0)) {
                 operate();
             }
-            g_currentInputText += e.target.id;
+            inputConditionalAppendOperator(e.target.id);
             g_operator = id;
             break;
         case '-':
@@ -232,10 +249,10 @@ function onOperatorButton(e) {
                 g_currentNumber = 2;
                 g_dotSeen = false;
             }
-            else if (g_currentNumber == 2) {
+            else if ((g_currentNumber == 2) && (g_number2_text.length > 0)) {
                 operate();
             }
-            g_currentInputText += e.target.id;
+            inputConditionalAppendOperator(e.target.id);
             g_operator = id;
             break;
         case 'x':
@@ -244,10 +261,10 @@ function onOperatorButton(e) {
                 g_currentNumber = 2;
                 g_dotSeen = false;
             }
-            else if (g_currentNumber == 2) {
+            else if ((g_currentNumber == 2) && (g_number2_text.length > 0)) {
                 operate();
             }
-            g_currentInputText += e.target.id;
+            inputConditionalAppendOperator(e.target.id);
             g_operator = id;
             break;
         case '÷':
@@ -256,10 +273,10 @@ function onOperatorButton(e) {
                 g_currentNumber = 2;
                 g_dotSeen = false;
             }
-            else if (g_currentNumber == 2) {
+            else if ((g_currentNumber == 2) && (g_number2_text.length > 0)) {
                 operate();
             }
-            g_currentInputText += e.target.id;
+            inputConditionalAppendOperator(e.target.id);
             g_operator = id;
             break;
         case '=':
@@ -267,7 +284,6 @@ function onOperatorButton(e) {
             if (g_currentNumber == 2)
             {   
                 operate();
-                g_currentInputText += '=';
                 g_currentInputText += e.target.id;
                 g_computationOver = true;
             }
@@ -282,6 +298,7 @@ function onOperatorButton(e) {
             console.log('logic error');
             break;
     }
+    updateDisplay();
 }
 
 function createButton(text) {
